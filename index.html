@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pad de Toques de Corneta — Exército Brasileiro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --olive-950: #161D10;
+            --olive-900: #1E2716;
+            --olive-700: #2C3A21;
+            --olive-600: #3A4B2D;
+            --olive-500: #4A5D3A;
+            --brass: #C9A227;
+            --brass-light: #E8C95A;
+            --cream: #EFEAD8;
+            --cream-dim: #C9C4B0;
+            --stop-red: #B5402E;
+            --stop-red-dark: #8E3022;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--olive-950);
+            background-image: radial-gradient(ellipse at 50% -10%, #2A3520 0%, var(--olive-950) 60%);
+            color: var(--cream);
+            font-family: "Barlow", system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 0 16px 48px;
+        }
+
+        /* ---------- Cabeçalho ---------- */
+        header {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 36px 0 24px;
+            text-align: center;
+            border-bottom: 2px solid var(--brass);
+            position: relative;
+        }
+
+        header::after {
+            content: "";
+            display: block;
+            width: 120px;
+            height: 4px;
+            background: var(--brass);
+            margin: 0 auto;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: -8px;
+        }
+
+        .eyebrow {
+            font-family: "Barlow Condensed", sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            color: var(--brass-light);
+        }
+
+        h1 {
+            font-family: "Allerta Stencil", sans-serif;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            line-height: 1.1;
+            margin-top: 8px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            margin-top: 10px;
+            color: var(--cream-dim);
+            font-size: 0.95rem;
+        }
+
+        /* ---------- Barra de controle global ---------- */
+        .toolbar {
+            max-width: 1100px;
+            margin: 24px auto 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .now-playing {
+            font-family: "Barlow Condensed", sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            color: var(--cream-dim);
+        }
+
+        .now-playing strong {
+            color: var(--brass-light);
+        }
+
+        .btn-stop-all {
+            font-family: "Barlow Condensed", sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            background: transparent;
+            color: var(--cream);
+            border: 2px solid var(--stop-red);
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .btn-stop-all:hover {
+            background: var(--stop-red);
+        }
+
+        /* ---------- Grade de pads ---------- */
+        .pad-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 18px;
+        }
+
+        .pad {
+            background: var(--olive-700);
+            border: 1px solid var(--olive-500);
+            border-top: 4px solid var(--brass);
+            padding: 18px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .pad.playing {
+            border-color: var(--brass-light);
+            box-shadow: 0 0 0 1px var(--brass), 0 6px 24px rgba(201, 162, 39, 0.18);
+        }
+
+        .pad-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .pad-name {
+            font-family: "Allerta Stencil", sans-serif;
+            font-size: 1.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--cream);
+        }
+
+        .pad-desc {
+            font-size: 0.9rem;
+            color: var(--cream-dim);
+            line-height: 1.45;
+            min-height: 2.6em;
+        }
+
+        /* Equalizador (indicador de reprodução) */
+        .eq {
+            display: none;
+            align-items: flex-end;
+            gap: 3px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .pad.playing .eq {
+            display: flex;
+        }
+
+        .eq span {
+            width: 4px;
+            background: var(--brass-light);
+            animation: eq-bounce 0.8s ease-in-out infinite;
+        }
+
+        .eq span:nth-child(1) {
+            height: 60%;
+            animation-delay: 0s;
+        }
+
+        .eq span:nth-child(2) {
+            height: 100%;
+            animation-delay: 0.15s;
+        }
+
+        .eq span:nth-child(3) {
+            height: 40%;
+            animation-delay: 0.3s;
+        }
+
+        .eq span:nth-child(4) {
+            height: 80%;
+            animation-delay: 0.45s;
+        }
+
+        @keyframes eq-bounce {
+
+            0%,
+            100% {
+                transform: scaleY(0.4);
+            }
+
+            50% {
+                transform: scaleY(1);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .eq span {
+                animation: none;
+            }
+        }
+
+        /* ---------- Botões do pad ---------- */
+        .pad-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            font-family: "Barlow Condensed", sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-size: 1rem;
+            padding: 20px 0;
+            border: none;
+            cursor: pointer;
+            transition: filter 0.12s, transform 0.05s;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-play {
+            background: var(--brass);
+            color: var(--olive-950);
+        }
+
+        .btn-play:hover {
+            filter: brightness(1.12);
+        }
+
+        .btn-stop {
+            background: var(--stop-red);
+            color: var(--cream);
+        }
+
+        .btn-stop:hover {
+            background: var(--stop-red-dark);
+        }
+
+        .btn:focus-visible,
+        .btn-stop-all:focus-visible,
+        input[type="range"]:focus-visible {
+            outline: 3px solid var(--brass-light);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Volume ---------- */
+        .volume-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-row label {
+            font-family: "Barlow Condensed", sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            color: var(--cream-dim);
+            flex-shrink: 0;
+        }
+
+        .volume-value {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--brass-light);
+            width: 44px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: var(--olive-500);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--brass);
+            border: 2px solid var(--olive-950);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--brass);
+            border: 2px solid var(--olive-950);
+        }
+
+        /* Estado de erro (arquivo de áudio ausente) */
+        .pad.missing {
+            opacity: 0.75;
+        }
+
+        .pad-error {
+            display: none;
+            font-size: 0.8rem;
+            color: #E8A090;
+            line-height: 1.4;
+        }
+
+        .pad.missing .pad-error {
+            display: block;
+        }
+
+        .pad-error code {
+            color: var(--brass-light);
+            font-size: 0.78rem;
+            word-break: break-all;
+        }
+
+        footer {
+            max-width: 1100px;
+            margin: 32px auto 0;
+            text-align: center;
+            color: var(--cream-dim);
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <p class="eyebrow">Exército Brasileiro · Toques regulamentares</p>
+        <h1>Pad de Toques de Corneta</h1>
+        <p class="subtitle">Toque, pare e ajuste o volume de cada toque individualmente. Os volumes ficam salvos neste
+            navegador.</p>
+    </header>
+
+    <div class="toolbar">
+        <p class="now-playing" id="nowPlaying">Nenhum toque em execução</p>
+        <button class="btn-stop-all" id="stopAll" type="button">Parar todos</button>
+    </div>
+
+    <main class="pad-grid" id="padGrid" aria-label="Pads de toques de corneta"></main>
+
+    <footer>
+        <p>Coloque os arquivos de áudio (.mp3) em uma pasta chamada <strong>audios</strong>, ao lado deste arquivo HTML,
+            com os nomes indicados em cada pad caso o arquivo esteja ausente.</p>
+    </footer>
+
+    <script>
+        /* =========================================================
+           Lista de toques.
+           Cada toque procura um arquivo em ./audios/<id>.mp3
+           ========================================================= */
+        const TOQUES = [
+            { id: "sentido", nome: "Sentido", desc: "Comando para a tropa assumir a posição de sentido." },
+            { id: "descansar", nome: "Descansar", desc: "Comando para a tropa assumir a posição de descansar." },
+            { id: "atencao", nome: "Atenção", desc: "Alerta a tropa e a prepara para receber um comando ou ordem." },
+            { id: "avontade", nome: "A Vontade", desc: "Comando para a tropa assumir a posição de sentido." },
+            // { id: "alvorada", nome: "Alvorada", desc: "Desperta a tropa. Marca o início das atividades diárias no quartel." },
+            { id: "dirvolver", nome: "Direita Volver", desc: "Comando para a tropa desarmar a baioneta." },
+            { id: "esqvolver", nome: "Esquerda Volver", desc: "Comando para a tropa desarmar a baioneta." },
+            { id: "mvvolver", nome: "Esquerda Volver", desc: "Comando para a tropa desarmar a baioneta." },
+            { id: "apresentararma", nome: "Apresentar Arma", desc: "Comando para a tropa apresentar suas armas." },
+            { id: "ombroarma", nome: "Ombro Arma", desc: "Comando para a tropa assumir a posição de ombro arma." },
+            { id: "cruzararma", nome: "Cruzar Arma", desc: "Comando para a tropa cruzar suas armas." },
+            { id: "armarbaioneta", nome: "Armar Baioneta", desc: "Comando para a tropa armar a baioneta." },
+            { id: "desarmarbaioneta", nome: "Desarmar Baioneta", desc: "Comando para a tropa desarmar a baioneta." },
+            // { id: "silencio", nome: "Silêncio", desc: "Encerra as atividades do dia. Indica o horário de recolher e dormir." },
+            // { id: "rancho", nome: "Rancho", desc: "Chamada para as refeições (café, almoço ou jantar) no rancho." },
+            // { id: "bandeira", nome: "Bandeira", desc: "Executado durante o içar e o arriar da Bandeira Nacional." },
+            // { id: "reunir", nome: "Reunir", desc: "Chamada para a tropa se reunir e entrar em forma." },
+            // { id: "avancar", nome: "Avançar", desc: "Ordem de avanço — a tropa inicia ou retoma o deslocamento." },
+            // { id: "alto", nome: "Alto", desc: "Ordem de parada — a tropa interrompe o deslocamento." },
+            // { id: "recolher", nome: "Recolher", desc: "Determina o recolhimento da tropa aos alojamentos." },
+            // { id: "formatura", nome: "Formatura", desc: "Chamada para formaturas, paradas e cerimônias militares." }
+        ];
+
+        const STORAGE_PREFIX = "cornetaPad.volume.";
+        const DEFAULT_VOLUME = 80; // porcentagem
+
+        /* ---------- localStorage com proteção (alguns ambientes bloqueiam) ---------- */
+        function loadVolume(id) {
+            try {
+                const v = localStorage.getItem(STORAGE_PREFIX + id);
+                const n = parseInt(v, 10);
+                return Number.isFinite(n) && n >= 0 && n <= 100 ? n : DEFAULT_VOLUME;
+            } catch (e) {
+                return DEFAULT_VOLUME;
+            }
+        }
+        function saveVolume(id, value) {
+            try {
+                localStorage.setItem(STORAGE_PREFIX + id, String(value));
+            } catch (e) {
+                /* armazenamento indisponível — o pad continua funcionando, sem persistência */
+            }
+        }
+
+        /* ---------- Construção dos pads ---------- */
+        const grid = document.getElementById("padGrid");
+        const nowPlayingEl = document.getElementById("nowPlaying");
+        const pads = []; // { id, nome, audio, el }
+
+        TOQUES.forEach(toque => {
+            const volume = loadVolume(toque.id);
+
+            const audio = new Audio("audios/" + toque.id + ".mp3");
+            audio.preload = "auto";
+            audio.volume = volume / 100;
+
+            const el = document.createElement("section");
+            el.className = "pad";
+            el.innerHTML = `
+    <div class="pad-header">
+      <h2 class="pad-name">${toque.nome}</h2>
+      <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </div>
+    
+    <div class="pad-actions">
+      <button class="btn btn-play" type="button" aria-label="Tocar ${toque.nome}">&#9658;&nbsp; Tocar</button>
+      <button class="btn btn-stop" type="button" aria-label="Parar ${toque.nome}">&#9632;&nbsp; Parar</button>
+    </div>
+    <div class="volume-row">
+      <label for="vol-${toque.id}">Volume</label>
+      <input type="range" id="vol-${toque.id}" min="0" max="100" step="1" value="${volume}">
+      <span class="volume-value">${volume}%</span>
+    </div>
+  `;
+
+            const btnPlay = el.querySelector(".btn-play");
+            const btnStop = el.querySelector(".btn-stop");
+            const slider = el.querySelector("input[type='range']");
+            const volText = el.querySelector(".volume-value");
+
+            /* Tocar (reinicia do começo se já estiver tocando) */
+            btnPlay.addEventListener("click", () => {
+                audio.currentTime = 0;
+                audio.play().catch(() => {
+                    el.classList.add("missing");
+                });
+            });
+
+            /* Parar este pad */
+            btnStop.addEventListener("click", () => {
+                audio.pause();
+                audio.currentTime = 0;
+            });
+
+            /* Volume individual, aplicado ao vivo e salvo no localStorage */
+            slider.addEventListener("input", () => {
+                const v = parseInt(slider.value, 10);
+                audio.volume = v / 100;
+                volText.textContent = v + "%";
+                saveVolume(toque.id, v);
+            });
+
+            /* Estados visuais */
+            audio.addEventListener("play", () => { el.classList.add("playing"); updateNowPlaying(); });
+            audio.addEventListener("pause", () => { el.classList.remove("playing"); updateNowPlaying(); });
+            audio.addEventListener("ended", () => { el.classList.remove("playing"); updateNowPlaying(); });
+            audio.addEventListener("error", () => { el.classList.add("missing"); });
+
+            /* Se o arquivo carregar depois (ex.: usuário adicionou e recarregou), limpa o erro */
+            audio.addEventListener("canplaythrough", () => { el.classList.remove("missing"); });
+
+            grid.appendChild(el);
+            pads.push({ id: toque.id, nome: toque.nome, audio, el });
+        });
+
+        /* ---------- Indicador "tocando agora" ---------- */
+        function updateNowPlaying() {
+            const tocando = pads.filter(p => !p.audio.paused && !p.audio.ended);
+            if (tocando.length === 0) {
+                nowPlayingEl.innerHTML = "Nenhum toque em execução";
+            } else {
+                nowPlayingEl.innerHTML = "Tocando agora: <strong>" +
+                    tocando.map(p => p.nome).join(", ") + "</strong>";
+            }
+        }
+
+        /* ---------- Parar todos ---------- */
+        document.getElementById("stopAll").addEventListener("click", () => {
+            pads.forEach(p => {
+                p.audio.pause();
+                p.audio.currentTime = 0;
+            });
+        });
+    </script>
+</body>
+
+</html>
